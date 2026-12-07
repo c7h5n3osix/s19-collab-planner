@@ -1852,10 +1852,10 @@ document.addEventListener("DOMContentLoaded", () => {
       requestAnimationFrame(() => {
         const out = $("outputSection");
         if (!out || out.classList.contains("hidden")) return;
-        const header = document.querySelector("header");
-        const offset = (header ? header.getBoundingClientRect().height : 56) + 12;
-        const targetY = Math.max(0, out.getBoundingClientRect().top + window.scrollY - offset);
-        window.scrollTo({ top: targetY, behavior: "smooth" });
+        // 直接让浏览器按最终布局滚动：outputSection 自带 scroll-mt-16（64px），
+        // 顶部正好落在吸顶栏下方。旧的手算 getBoundingClientRect().top + scrollY
+        // 在弈子列表收起、页面高度骤变时两值会对不上，导致滚过头。
+        out.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
   });
