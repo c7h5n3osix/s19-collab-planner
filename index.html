@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>金铲铲 S19 合奏配阵工具 · 棱彩音乐盛典</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cost-1 { border-left-color: #94a3b8 !important; }
+    .cost-2 { border-left-color: #10b981 !important; }
+    .cost-3 { border-left-color: #38bdf8 !important; }
+    .cost-4 { border-left-color: #c084fc !important; }
+    .cost-5 { border-left-color: #f59e0b !important; }
+    .cost-7 {
+      border-left-color: #f43f5e !important;
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.35), 0 0 12px rgba(168, 85, 247, 0.25);
+    }
+    .cost-badge-1 { background: #334155; color: #e2e8f0; }
+    .cost-badge-2 { background: #065f46; color: #a7f3d0; }
+    .cost-badge-3 { background: #075985; color: #bae6fd; }
+    .cost-badge-4 { background: #6b21a8; color: #f3e8ff; }
+    .cost-badge-5 { background: #92400e; color: #fef3c7; }
+    .cost-badge-7 { background: linear-gradient(135deg, #db2777, #7c3aed, #2563eb); color: #ffffff; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0b0f19]/95 backdrop-blur">
+    <div class="mx-auto flex max-w-5xl items-center justify-between px-3 py-2.5 sm:px-5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-fuchsia-500 via-violet-500 to-cyan-500 text-sm font-bold text-white shadow">
+          S19
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-bold text-white sm:text-base">金铲铲 S19 合奏配阵工具</h1>
+          <p class="truncate text-[11px] text-slate-400">棱彩音乐盛典 · 94 弈子 · 羁绊搭配与转型路线</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnDemo" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 active:scale-95 transition">
+          示例
+        </button>
+        <button id="btnClear" type="button" class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/20 active:scale-95 transition">
+          清空
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-5xl space-y-4 px-3 pt-3 sm:px-5 sm:pt-5">
+    <!-- Input Panel -->
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/80 p-3.5 sm:p-5 shadow-lg">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white sm:text-base">1. 录入本局合奏池（3–6 名）</h2>
+          <p class="text-xs text-slate-400 mt-0.5">娑娜为固定核心无需输入；支持正式名、外号（如鳄鱼/武器/卡特）与拼音首字母（如 kt/ey）</p>
+        </div>
+        <span id="selectedCountBadge" class="rounded-full bg-violet-500/20 border border-violet-500/40 px-2.5 py-0.5 text-xs font-semibold text-violet-200">
+          已选 0 / 6
+        </span>
+      </div>
+
+      <!-- Search Box -->
+      <div class="relative mb-3">
+        <input
+          id="searchInput"
+          type="text"
+          autocomplete="off"
+          placeholder="输入弈子名、外号或首字母（如：卡特、鳄鱼、武器、kt、阿卡丽）..."
+          class="w-full rounded-xl border border-slate-700 bg-slate-950/90 px-3.5 py-2.5 pr-20 text-sm text-white placeholder-slate-500 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+        />
+        <button id="btnClearSearch" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700">
+          清除
+        </button>
+        <!-- Search Dropdown -->
+        <div id="searchDropdown" class="hidden absolute left-0 right-0 top-full z-40 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 shadow-2xl divide-y divide-slate-800/80"></div>
+      </div>
+
+      <!-- Selected Chips -->
+      <div class="mb-3 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-slate-400">本局随机合奏池（点击标签可移除）</span>
+          <span id="demoHint" class="hidden text-[11px] text-amber-300/90">当前为演示对局，点右上角「清空」录入真实池子</span>
+        </div>
+        <div id="selectedChips" class="flex flex-wrap gap-2 min-h-[32px] items-center"></div>
+      </div>
+
+      <!-- Class Emblem Picker (Optional) -->
+      <div class="mb-3 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-medium text-slate-300">职业转职纹章（可选，最多 2 个）</span>
+            <span class="text-[11px] text-slate-500">计入各阶段羁绊与 9 级 9 羁绊</span>
+          </div>
+          <button id="btnClearEmblems" type="button" class="hidden text-[11px] text-slate-400 hover:text-slate-200 underline">
+            清除纹章
+          </button>
+        </div>
+        <div id="emblemPicker" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- All 94-Champion Grouped Picker (Expanded by Default) -->
+      <div class="rounded-xl border border-slate-800 bg-slate-950/50 overflow-hidden">
+        <button id="btnTogglePicker" type="button" class="flex w-full items-center justify-between px-3 py-2.5 text-left text-xs font-medium text-slate-200 hover:bg-slate-800/50 transition">
+          <span>全赛季 94 弈子按费用点选（点击直接选中/取消，娑娜固定核心）</span>
+          <span id="pickerToggleText" class="text-violet-300">收起列表 ▴</span>
+        </button>
+        <div id="pickerBody" class="border-t border-slate-800 p-3 sm:p-3.5">
+          <div id="costTabs" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-3"></div>
+          <div id="championGrid" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- Action Row -->
+      <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div id="inputValidationMsg" class="text-xs text-slate-400">
+          请选择 3–6 名本局合奏弈子
+        </div>
+        <button
+          id="btnGenerate"
+          type="button"
+          class="w-full sm:w-auto rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 hover:from-violet-500 hover:to-fuchsia-500 active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed transition"
+        >
+          一键生成配阵路线
+        </button>
+      </div>
+    </section>
+
+    <!-- Excluded Notice Banner -->
+    <div id="excludedBar" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-semibold">已临时排除：</span>
+        <div id="excludedList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <button id="btnResetExcluded" type="button" class="rounded-md bg-amber-500/20 px-2 py-1 text-xs font-medium text-amber-100 hover:bg-amber-500/30">
+        恢复全部
+      </button>
+    </div>
+
+    <!-- Output Area -->
+    <section id="outputSection" class="hidden space-y-4 scroll-mt-16">
+      <!-- Core 3 Collab Card -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/85 p-3.5 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="rounded-md bg-fuchsia-500/20 border border-fuchsia-500/40 px-2 py-0.5 text-xs font-bold text-fuchsia-300">核心 3 合奏</span>
+            <h2 class="text-sm font-bold text-white sm:text-base">前期叠层核心组合</h2>
+          </div>
+          <div id="coreComboSwitcher" class="flex items-center gap-1.5"></div>
+        </div>
+        <div id="core3Content"></div>
+      </div>
+
+      <!-- Stage 1: Lv 6/7 Transition -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/85 p-3.5 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="rounded-md bg-emerald-500/20 border border-emerald-500/40 px-2 py-0.5 text-xs font-bold text-emerald-300">6/7 级过渡</span>
+            <h2 class="text-sm font-bold text-white sm:text-base">保血叠合奏层数（目标触发 20 次解锁娑娜）</h2>
+          </div>
+          <div class="flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+            <button id="btnTrans6" type="button" class="rounded-md px-2.5 py-1 font-medium transition">6 人口</button>
+            <button id="btnTrans7" type="button" class="rounded-md px-2.5 py-1 font-medium transition">7 人口</button>
+          </div>
+        </div>
+        <div id="transitionContent"></div>
+      </div>
+
+      <!-- Stage 2: Lv 9 Smeech Unlock -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/85 p-3.5 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="rounded-md bg-sky-500/20 border border-sky-500/40 px-2 py-0.5 text-xs font-bold text-sky-300">9 级解锁史密奇</span>
+            <h2 class="text-sm font-bold text-white sm:text-base">凑齐 ≥9 非唯一羁绊</h2>
+          </div>
+          <span id="lv9TraitCounter" class="rounded-full px-2.5 py-0.5 text-xs font-bold"></span>
+        </div>
+        <div id="lv9Content"></div>
+      </div>
+
+      <!-- Stage 3: Lv 10 Endgame Dual Routes -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/85 p-3.5 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-xs font-bold text-amber-300">10 级终局</span>
+            <h2 class="text-sm font-bold text-white sm:text-base">强度优先 · 史密奇 + 娑娜（含客串乐队建议）</h2>
+          </div>
+          <div class="flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+            <button id="btnRouteA" type="button" class="rounded-md px-2.5 py-1 font-medium transition">路线 A · 平滑转型</button>
+            <button id="btnRouteB" type="button" class="rounded-md px-2.5 py-1 font-medium transition">路线 B · 高费九五</button>
+          </div>
+        </div>
+        <div id="lv10Content"></div>
+      </div>
+
+      <!-- Stage 4: Transition Timeline -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/85 p-3.5 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-white sm:text-base">转变步骤时间线（<span id="timelineRouteLabel">路线 A</span>）</h2>
+          <span class="text-xs text-slate-400">绿=保留 · 红=卖掉/下场 · 蓝=新增上场</span>
+        </div>
+        <div id="timelineContent" class="space-y-3"></div>
+      </div>
+
+      <!-- Stage 5: Unlockable Champions Summary -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/85 p-3.5 sm:p-5">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <h2 class="text-sm font-bold text-white sm:text-base">本路线涉及的「需任务解锁」弈子清单</h2>
+          <span class="text-[11px] text-slate-400">以游戏内任务描述为准</span>
+        </div>
+        <div id="unlockSummaryContent" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="pt-2 text-center text-[11px] text-slate-500 leading-relaxed">
+      数据核对：S19「棱彩音乐盛典」（2026-12-06，94 弈子 / 47 羁绊 / 32 解锁条件）。仅做羁绊搭配与转型路线计算，不含装备、强化符文与强度排行，实际数值以游戏内版本更新为准。
+    </footer>
+  </main>
+
+  <!-- Champion Detail / Unlock Modal -->
+  <div id="champModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-3 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 mb-2.5">
+        <div id="modalHeader"></div>
+        <button id="btnCloseModal" type="button" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs text-slate-300 hover:bg-slate-700">关闭</button>
+      </div>
+      <div id="modalBody" class="space-y-2.5 text-xs text-slate-300"></div>
+      <div id="modalActions" class="mt-4 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 opacity-0 rounded-xl border border-slate-700 bg-slate-800/95 px-4 py-2 text-xs font-medium text-white shadow-xl transition-all duration-200"></div>
+
+<script>
+// ============================================================================
+// 1. 内置数据源：94 弈子 + 47 羁绊 + 32 解锁条件 + 外号词典
+// ============================================================================
+
+const BAND_TRAITS = {
+  "海之歌": [3, 5, 7],
+  "古典乐": [2, 4, 6],
+  "电子舞曲": [2],
+  "国风": [2, 3, 4],
+  "心之钢": [1, 3, 5, 7],
+  "超流行乐": [2, 3, 4, 5],
+  "大触打击乐": [2, 3, 4],
+  "离子火花": [3, 5, 7],
+  "爵士乐": [2, 3, 4],
+  "K/DA": [3, 5, 7, 10, 13, 15],
+  "五杀乐队": [3, 5, 7],
+  "R&B": [1, 2],
+  "摇滚乐": [3, 4, 5, 7],
+  "真实伤害": [3, 5]
+};
+
+const CLASS_TRAITS = {
+  "主唱": [2, 4, 6],
+  "法师": [2, 4, 6],
+  "舞者": [2, 4, 6],
+  "天才": [2, 3, 4, 5],
+  "主宰": [2, 4, 6],
+  "护卫": [2, 4, 6],
+  "迅击鼓手": [2, 3, 4, 5],
+  "安可": [2, 4],
+  "音乐制作人": [2, 4],
+  "编舞师": [2, 3, 4, 5],
+  "经纪人": [2, 3, 4],
+  "非主流": [2, 3, 4, 5],
+  "花式射手": [2, 3, 4]
+};
+
+// 单人/唯一羁绊（不计入 9 级 9 非唯一羁绊）
+const SOLO_TRAITS = new Set([
+  "8 比特", "幻翎 BOYS", "作曲家", "一只怪乐团", "合成器浪潮",
+  "乡村音乐", "迪斯科", "情绪摇滚", "哥特", "唱片大亨",
+  "独立音乐人", "马里亚奇", "音乐总监", "探戈", "说唱女王",
+  "节奏大师", "灵罗吉他", "乐风仙子", "气氛大王"
+]);
+
+const ALL_TRAIT_BREAKPOINTS = {
+  ...BAND_TRAITS,
+  ...CLASS_TRAITS,
+  "合奏": [3, 5]
+};
+SOLO_TRAITS.forEach(t => { ALL_TRAIT_BREAKPOINTS[t] = [1]; });
+
+const EMBLEM_LIST = Object.keys(CLASS_TRAITS);
+
+// 32 个需任务解锁弈子及条件（核对自 19.1 正式服）
+const UNLOCK_CONDITIONS = {
+  "可酷伯": { level: "任意等级", desc: "登场携带 1 件装备的 2 星【吉格斯】" },
+  "艾希": { level: "任意等级", desc: "1 名【海之歌】弈子携带 2 件装备" },
+  "璐璐": { level: "任意等级", desc: "激活【超流行乐】期间，超流行乐弈子累计施放 10 次技能" },
+  "莎弥拉": { level: "任意等级", desc: "1 名【古典乐】、【非主流】或【花式射手】弈子携带 2 件装备" },
+  "萨勒芬妮": { level: "任意等级", desc: "2 阶段选秀前刷新商店 4 次" },
+  "崔丝塔娜": { level: "任意等级", desc: "激活【超流行乐】期间累计完成 5 次击杀" },
+  "伊芙琳": { level: "任意等级", desc: "登场 3 名【K/DA】或【非主流】弈子" },
+  "提伯斯": { level: "任意等级", desc: "登场携带 1 件装备的 2 星【安妮】" },
+  "阿利斯塔": { level: "7 级及以上", desc: "为 1 名法师或射手定位弈子装备【锁子甲】" },
+  "拉露恩": { level: "7 级及以上", desc: "登场 4 名不同的【心之钢】或【天才】弈子" },
+  "金克丝": { level: "7 级及以上", desc: "1 名【离子火花】或【音乐制作人】弈子携带 3 件装备" },
+  "凯尔": { level: "7 级及以上", desc: "登场 4 名不同的【五杀乐队】或【迅击鼓手】弈子" },
+  "锤石": { level: "任意等级", desc: "敌方被【古典乐】沉醉累计达到 275 秒" },
+  "薇恩": { level: "7 级及以上", desc: "【摇滚乐】或【花式射手】非重复弈子星级总和达到 5" },
+  "孙悟空": { level: "任意等级", desc: "登场【霞】期间，友军累计造成 25,000 伤害" },
+  "亚索": { level: "7 级及以上", desc: "【真实伤害】或【舞者】非重复弈子星级总和达到 7" },
+  "扎克": { level: "7 级及以上", desc: "登场 5 名不同的【海之歌】或【主宰】弈子" },
+  "阿卡丽（K/DA 版）": { level: "任意等级", desc: "未解锁真实伤害版时，【K/DA】非重复弈子星级总和达 12（部分活动页标 7 星，以局内为准）" },
+  "阿卡丽（真实伤害版）": { level: "任意等级", desc: "未解锁 K/DA 版时，累计获得 320 点真实伤害闪耀值（以局内为准）" },
+  "厄斐琉斯": { level: "任意等级", desc: "登场 2 星【拉露恩】或 2 星【永恩】" },
+  "格温": { level: "任意等级", desc: "【离子火花】粉丝累计欢呼 250 次" },
+  "迦娜": { level: "任意等级", desc: "登场【霞】期间，累计获得 25 金币利息" },
+  "李青": { level: "任意等级", desc: "登场【霞】期间，累计对敌方小小英雄造成 40 点伤害" },
+  "莫德凯撒": { level: "任意等级", desc: "【五杀乐队】非重复弈子星级总和达到 9（以局内任务为准）" },
+  "派克": { level: "7 级及以上", desc: "回合结束时持有至少 85 金币" },
+  "塔莉垭": { level: "任意等级", desc: "战斗开始时，1–5 费各有一名弈子站在【海之歌】乐器强化格上" },
+  "提莫": { level: "任意等级", desc: "通过【超流行乐】累计收集 900 点热度值" },
+  "弗拉基米尔": { level: "8 级及以上", desc: "战斗开始时，前两排仅放置 1 名弈子" },
+  "纳什男爵": { level: "任意等级", desc: "集齐全部 5 件神秘乐器，且最强【玛尔扎哈】累计造成 60,000 伤害（占 2 人口）" },
+  "洛": { level: "8 级及以上", desc: "在 8 级及以上达成 4 连胜和 3 连败" },
+  "史密奇": { level: "9 级及以上", desc: "同时激活 9 个或以上非唯一羁绊" },
+  "娑娜": { level: "10 级", desc: "【合奏】弈子累计触发 20 次合奏效果" }
+};
+
+// 全赛季 94 弈子（1费15 + 2费18 + 3费16 + 4费22 + 5费19 + 7费4 = 94）
+const RAW_CHAMPIONS = [
+  // 1费 (15)
+  ["伊莉丝", 1, ["离子火花", "主唱"], "yls", ["蜘蛛"]],
+  ["纳尔", 1, ["五杀乐队", "花式射手"], "ne", []],
+  ["卡特琳娜", 1, ["古典乐", "舞者"], "ktln", ["卡特"]],
+  ["凯隐", 1, ["心之钢", "舞者"], "ky", []],
+  ["凯南", 1, ["真实伤害", "护卫"], "kn", ["电耗子"]],
+  ["可酷伯", 1, ["超流行乐", "主唱"], "kkb", []],
+  ["莉莉娅", 1, ["K/DA", "护卫"], "lly", ["小鹿"]],
+  ["妮蔻", 1, ["K/DA", "安可", "天才"], "nk", []],
+  ["奥拉夫", 1, ["五杀乐队", "摇滚乐", "主宰"], "alf", ["狂战士"]],
+  ["瑟提", 1, ["心之钢", "主唱"], "st", ["腕豪"]],
+  ["塔里克", 1, ["海之歌", "主宰"], "tlk", ["宝石"]],
+  ["韦鲁斯", 1, ["摇滚乐", "安可"], "wls", ["维鲁斯"]],
+  ["芸阿娜", 1, ["离子火花", "迅击鼓手"], "yan", []],
+  ["吉格斯", 1, ["超流行乐", "法师", "迅击鼓手"], "jgs", ["炸弹人"]],
+  ["佐伊", 1, ["海之歌", "法师"], "zy", []],
+
+  // 2费 (18)
+  ["安妮", 2, ["离子火花", "法师", "主宰"], "an", ["火女"]],
+  ["艾希", 2, ["海之歌", "迅击鼓手"], "ax", ["寒冰"]],
+  ["卡蜜尔", 2, ["摇滚乐", "舞者"], "kme", ["青钢影"]],
+  ["伊泽瑞尔", 2, ["心之钢", "安可"], "yzre", ["EZ", "伊泽"]],
+  ["古拉加斯", 2, ["K/DA", "主宰"], "gljs", ["酒桶"]],
+  ["俄洛伊", 2, ["大触打击乐", "主唱"], "ely", ["触手妈"]],
+  ["贾克斯", 2, ["电子舞曲", "护卫", "迅击鼓手"], "jks", ["武器"]],
+  ["卡尔萨斯", 2, ["五杀乐队", "法师"], "kess", ["死歌"]],
+  ["卢锡安", 2, ["爵士乐", "音乐制作人", "安可"], "lxa", ["奥巴马"]],
+  ["璐璐", 2, ["超流行乐", "编舞师"], "ll", []],
+  ["拉克丝", 2, ["离子火花", "天才"], "lks", ["光辉"]],
+  ["内瑟斯", 2, ["古典乐", "护卫"], "nss", ["狗头"]],
+  ["奇亚娜", 2, ["真实伤害", "非主流"], "qyn", ["元素女皇"]],
+  ["烈娜塔", 2, ["古典乐", "编舞师"], "lnt", []],
+  ["雷克顿", 2, ["海之歌", "主唱"], "lkd", ["鳄鱼"]],
+  ["莎弥拉", 2, ["古典乐", "非主流", "花式射手"], "sml", []],
+  ["萨勒芬妮", 2, ["独立音乐人"], "slfn", ["歌姬"]],
+  ["崔丝塔娜", 2, ["超流行乐", "音乐制作人"], "cstn", ["小炮"]],
+
+  // 3费 (16)
+  ["阿木木", 3, ["情绪摇滚"], "amm", ["木木"]],
+  ["巴德", 3, ["爵士乐", "迅击鼓手"], "bd", []],
+  ["布隆", 3, ["大触打击乐", "主宰"], "bl", []],
+  ["贝蕾亚", 3, ["离子火花", "舞者"], "bly", []],
+  ["德莱文", 3, ["大触打击乐", "花式射手"], "dlw", []],
+  ["艾克", 3, ["真实伤害", "主宰", "天才"], "ak", []],
+  ["伊芙琳", 3, ["K/DA", "非主流"], "yfl", ["寡妇"]],
+  ["加里奥", 3, ["爵士乐", "主唱"], "jla", []],
+  ["奎桑提", 3, ["心之钢", "护卫"], "kst", []],
+  ["卡莎", 3, ["K/DA", "花式射手"], "ks", []],
+  ["玛尔扎哈", 3, ["作曲家", "天才"], "mezh", ["蚂蚱"]],
+  ["赛娜", 3, ["真实伤害", "音乐制作人"], "sn", []],
+  ["斯维因", 3, ["摇滚乐", "法师", "主唱"], "swy", ["乌鸦"]],
+  ["辛德拉", 3, ["海之歌", "编舞师"], "xdl", ["球女"]],
+  ["提伯斯", 3, ["离子火花", "护卫"], "tbs", ["熊"]],
+  ["佛耶戈", 3, ["五杀乐队", "编舞师", "舞者"], "fyg", ["破败王"]],
+
+  // 4费 (22)
+  ["阿狸", 4, ["K/DA", "编舞师"], "al", ["狐狸"]],
+  ["阿利斯塔", 4, ["乡村音乐"], "alst", ["牛头"]],
+  ["拉露恩", 4, ["心之钢", "经纪人", "天才"], "lle", []],
+  ["阿萝拉", 4, ["离子火花", "非主流"], "all", []],
+  ["盖伦", 4, ["合成器浪潮", "编舞师"], "gl", []],
+  ["格雷福斯", 4, ["海之歌", "非主流"], "glfs", ["男枪"]],
+  ["烬", 4, ["古典乐", "安可"], "j", []],
+  ["金克丝", 4, ["离子火花", "音乐制作人"], "jks", ["萝莉"]],
+  ["凯尔", 4, ["五杀乐队", "迅击鼓手"], "ke", ["天使"]],
+  ["蕾欧娜", 4, ["K/DA", "护卫", "经纪人"], "lon", ["日女", "曙光"]],
+  ["洛克", 4, ["摇滚乐", "迅击鼓手"], "lk", []],
+  ["梅尔", 4, ["R&B", "法师"], "me", []],
+  ["希瓦娜", 4, ["离子火花", "主唱"], "xwn", ["龙女"]],
+  ["锤石", 4, ["古典乐", "主唱"], "cs", []],
+  ["薇恩", 4, ["摇滚乐", "花式射手"], "we", ["VN"]],
+  ["孙悟空", 4, ["国风"], "swk", ["猴子"]],
+  ["霞", 4, ["国风", "音乐制作人"], "x", []],
+  ["亚索", 4, ["真实伤害", "舞者"], "ys", ["快乐风男"]],
+  ["永恩", 4, ["心之钢", "舞者"], "ye", []],
+  ["约里克", 4, ["五杀乐队", "主宰"], "ylk", ["掘墓"]],
+  ["悠米", 4, ["大触打击乐", "安可"], "ym", ["猫咪"]],
+  ["扎克", 4, ["海之歌", "主宰"], "zk", []],
+
+  // 5费 (19，含双阿卡丽)
+  ["阿卡丽（K/DA 版）", 5, ["K/DA"], "akl", ["阿卡丽", "KDA阿卡丽"]],
+  ["阿卡丽（真实伤害版）", 5, ["真实伤害", "说唱女王"], "akl", ["阿卡丽", "真伤阿卡丽"]],
+  ["厄斐琉斯", 5, ["心之钢"], "efls", ["月男"]],
+  ["蒙多医生", 5, ["唱片大亨", "经纪人"], "mdys", ["蒙多", "雾多医生"]],
+  ["格温", 5, ["离子火花", "灵罗吉他"], "gw", []],
+  ["迦娜", 5, ["国风", "乐风仙子", "天才"], "jn", ["风女"]],
+  ["李青", 5, ["国风"], "lq", ["盲僧", "瞎子"]],
+  ["厄运小姐", 5, ["8 比特", "音乐制作人"], "eyxj", ["女枪"]],
+  ["莫德凯撒", 5, ["五杀乐队"], "mdks", ["铁男"]],
+  ["奈德丽", 5, ["马里亚奇", "编舞师"], "ndl", ["豹女"]],
+  ["努努和威朗普", 5, ["迪斯科", "主唱"], "nn", ["努努", "雪人"]],
+  ["派克", 5, ["摇滚乐", "非主流"], "pk", []],
+  ["芮尔", 5, ["R&B", "节奏大师"], "re", []],
+  ["塔莉垭", 5, ["海之歌", "安可"], "tly", ["岩雀"]],
+  ["提莫", 5, ["超流行乐", "气氛大王"], "tm", []],
+  ["崔斯特", 5, ["探戈", "花式射手"], "cst", ["卡牌"]],
+  ["蔚", 5, ["电子舞曲", "主宰"], "w", []],
+  ["弗拉基米尔", 5, ["古典乐", "法师"], "fljme", ["吸血鬼"]],
+  ["泽丽", 5, ["哥特", "迅击鼓手"], "zl", []],
+
+  // 7费 (4)
+  ["纳什男爵", 7, ["一只怪乐团"], "nsnj", ["大龙"]],
+  ["洛", 7, ["幻翎 BOYS", "编舞师"], "l", []],
+  ["史密奇", 7, ["爵士乐", "舞者"], "smq", []],
+  ["娑娜", 7, ["音乐总监", "合奏"], "sn", ["琴女"]]
+];
+
+const CHAMPIONS = RAW_CHAMPIONS.map(([name, cost, traits, pinyin, aliases]) => ({
+  id: name,
+  name,
+  cost,
+  traits,
+  pinyin,
+  aliases,
+  slots: name === "纳什男爵" ? 2 : 1,
+  unlock: UNLOCK_CONDITIONS[name] || null,
+  isAkali: name.startsWith("阿卡丽"),
+  isSona: name === "娑娜",
+  isSmeech: name === "史密奇"
+}));
+
+const CHAMP_MAP = Object.fromEntries(CHAMPIONS.map(c => [c.id, c]));
+const INVALID_NAMES = ["塞雷提", "亚托克斯", "剑魔"];
+
+// ============================================================================
+// 2. 应用状态
+// ============================================================================
+
+const state = {
+  selectedCollab: ["卡特琳娜", "雷克顿", "巴德", "艾克", "斯维因"],
+  selectedEmblems: [],
+  excludedIds: [],
+  activeCostTab: "all",
+  pickerOpen: true,
+  transLevel: 6, // 6 or 7
+  activeRoute: "A", // "A" or "B"
+  coreComboIdx: 0,
+  isDemo: true,
+  result: null
+};
+
+// ============================================================================
+// 3. 羁绊计算与配阵算法引擎
+// ============================================================================
+
+function getActiveTier(trait, count) {
+  const bps = ALL_TRAIT_BREAKPOINTS[trait];
+  if (!bps) return 0;
+  let active = 0;
+  for (const bp of bps) {
+    if (count >= bp) active = bp;
+  }
+  return active;
+}
+
+function evaluateBoard(champIds, collabSet, emblems = [], sonaBand = null) {
+  const counts = {};
+  let totalSlots = 0;
+  let totalCost = 0;
+  let highCostCount = 0;
+  let hasSona = false;
+
+  for (const id of champIds) {
+    const c = CHAMP_MAP[id];
+    if (!c) continue;
+    totalSlots += c.slots;
+    totalCost += c.cost;
+    if (c.cost >= 4) highCostCount++;
+    if (c.isSona) hasSona = true;
+    for (const t of c.traits) {
+      counts[t] = (counts[t] || 0) + 1;
+    }
+    if (collabSet.has(id) && !c.traits.includes("合奏")) {
+      counts["合奏"] = (counts["合奏"] || 0) + 1;
+    }
+  }
+
+  for (const emb of emblems) {
+    counts[emb] = (counts[emb] || 0) + 1;
+  }
+
+  if (hasSona && sonaBand && BAND_TRAITS[sonaBand]) {
+    counts[sonaBand] = (counts[sonaBand] || 0) + 1;
+  }
+
+  const traits = [];
+  let nonUniqueActiveCount = 0;
+  let tierScore = 0;
+
+  for (const [trait, count] of Object.entries(counts)) {
+    const bps = ALL_TRAIT_BREAKPOINTS[trait] || [1];
+    const activeTier = getActiveTier(trait, count);
+    const isSolo = SOLO_TRAITS.has(trait);
+    const isActive = activeTier > 0;
+    if (isActive && !isSolo) {
+      nonUniqueActiveCount++;
+      const tierIdx = bps.indexOf(activeTier) + 1;
+      tierScore += tierIdx * 2 + (activeTier >= 4 ? 2 : 0);
+    }
+    traits.push({
+      name: trait,
+      count,
+      bps,
+      activeTier,
+      isActive,
+      isSolo,
+      isBand: Boolean(BAND_TRAITS[trait]),
+      isClass: Boolean(CLASS_TRAITS[trait]),
+      isCollab: trait === "合奏"
+    });
+  }
+
+  // 排序：已激活非唯一 > 已激活唯一 > 未激活（按接近门槛程度）
+  traits.sort((a, b) => {
+    if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
+    if (a.isSolo !== b.isSolo) return a.isSolo ? 1 : -1;
+    if (b.activeTier !== a.activeTier) return b.activeTier - a.activeTier;
+    return b.count - a.count;
+  });
+
+  return {
+    champIds,
+    counts,
+    traits,
+    totalSlots,
+    totalCost,
+    highCostCount,
+    nonUniqueActiveCount,
+    tierScore,
+    collabCount: counts["合奏"] || 0,
+    sonaBand
+  };
+}
+
+function isCompatibleAdd(currentIds, candidateId) {
+  if (currentIds.includes(candidateId)) return false;
+  const cand = CHAMP_MAP[candidateId];
+  if (!cand) return false;
+  if (cand.isAkali && currentIds.some(id => CHAMP_MAP[id].isAkali)) return false;
+  return true;
+}
+
+function getCombinations(arr, k) {
+  const res = [];
+  function helper(start, path) {
+    if (path.length === k) {
+      res.push([...path]);
+      return;
+    }
+    for (let i = start; i < arr.length; i++) {
+      path.push(arr[i]);
+      helper(i + 1, path);
+      path.pop();
+    }
+  }
+  helper(0, []);
+  return res;
+}
+
+function rankCore3Combos(collabIds, emblems) {
+  const combos = getCombinations(collabIds, 3);
+  const scored = combos.map(combo => {
+    const champs = combo.map(id => CHAMP_MAP[id]);
+    // 互斥检查（万一用户同时选了双阿卡丽）
+    if (champs.filter(c => c.isAkali).length > 1) {
+      return { combo, score: -9999, reason: "双阿卡丽互斥不可同时上场" };
+    }
+    const avgCost = champs.reduce((s, c) => s + c.cost, 0) / 3;
+    const maxCost = Math.max(...champs.map(c => c.cost));
+    const lowCostCount = champs.filter(c => c.cost <= 2).length;
+    const highPenalty = champs.filter(c => c.cost === 5).length * 22 + champs.filter(c => c.cost === 7).length * 45;
+
+    // 羁绊密度分：统计非唯一羁绊数量、2人口易开羁绊数、与纹章重合度
+    const traitSet = new Set();
+    let easyTraitBonus = 0;
+    let totalNonSoloTraits = 0;
+    let emblemSynergy = 0;
+    let sharedTraits = 0;
+    const seen = {};
+
+    for (const c of champs) {
+      for (const t of c.traits) {
+        if (!SOLO_TRAITS.has(t)) {
+          totalNonSoloTraits++;
+          if (seen[t]) sharedTraits++;
+          seen[t] = (seen[t] || 0) + 1;
+          traitSet.add(t);
+          const bps = ALL_TRAIT_BREAKPOINTS[t];
+          if (bps && bps[0] <= 2) easyTraitBonus += 3.5;
+          if (emblems.includes(t)) emblemSynergy += 6;
+        }
+      }
+    }
+
+    // 额外加分：含爵士乐或舞者天然贴合史密奇
+    const smeechSynergy = (traitSet.has("爵士乐") ? 5 : 0) + (traitSet.has("舞者") ? 4 : 0);
+
+    const score =
+      (4.5 - avgCost) * 14 +
+      lowCostCount * 7 -
+      highPenalty -
+      (maxCost >= 4 ? 4 : 0) +
+      traitSet.size * 5 +
+      totalNonSoloTraits * 3 +
+      easyTraitBonus +
+      sharedTraits * 4 +
+      emblemSynergy +
+      smeechSynergy;
+
+    const reasons = [];
+    if (avgCost <= 2.4) reasons.push(`均费 ${avgCost.toFixed(1)} 费，前期极易凑齐 3 合奏叠层`);
+    else if (avgCost <= 3.1) reasons.push(`均费 ${avgCost.toFixed(1)} 费，中前期曲线平滑`);
+    else reasons.push(`池子偏高费（均费 ${avgCost.toFixed(1)} 费），已是池内最平滑组合`);
+
+    reasons.push(`自带 ${traitSet.size} 种非唯一羁绊，利于 9 级凑 9 羁绊`);
+    if (sharedTraits > 0) reasons.push(`自带内部羁绊重合，过渡衔接更顺`);
+    if (smeechSynergy > 0) reasons.push(`天然衔接 9 级史密奇（爵士乐/舞者）`);
+
+    return {
+      combo,
+      score,
+      avgCost,
+      traitCount: traitSet.size,
+      reason: reasons.join("；") + "。"
+    };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.filter(x => x.score > -9000);
+}
+
+function pickBestCarry(champIds) {
+  const carryTraits = new Set(["花式射手", "迅击鼓手", "安可", "法师", "音乐制作人", "舞者", "非主流"]);
+  const tankTraits = new Set(["护卫", "主宰", "主唱"]);
+  let best = champIds[0];
+  let bestScore = -999;
+  for (const id of champIds) {
+    const c = CHAMP_MAP[id];
+    let s = 0;
+    if (c.cost === 2) s += 12;
+    else if (c.cost === 3) s += 11;
+    else if (c.cost === 1) s += 7;
+    else if (c.cost === 4) s += 10;
+    const cHits = c.traits.filter(t => carryTraits.has(t)).length;
+    const tHits = c.traits.filter(t => tankTraits.has(t)).length;
+    s += cHits * 10 - (cHits === 0 && tHits > 0 ? 8 : 0);
+    if (s > bestScore) {
+      bestScore = s;
+      best = id;
+    }
+  }
+  return best;
+}
+
+function buildTransition(core3, collabSet, emblems, excludedSet) {
+  const pool6 = CHAMPIONS.filter(c =>
+    c.cost <= 3 &&
+    c.slots === 1 &&
+    !c.isSona &&
+    !c.isSmeech &&
+    !excludedSet.has(c.id) &&
+    !core3.includes(c.id)
+  );
+
+  let board6 = [...core3];
+  const tankTraits = new Set(["护卫", "主宰", "主唱"]);
+  const carryTraits = new Set(["花式射手", "迅击鼓手", "安可", "法师", "音乐制作人", "舞者", "非主流"]);
+
+  function scoreTrans(ids) {
+    const ev = evaluateBoard(ids, collabSet, emblems, null);
+    const hasTank = ids.some(id => CHAMP_MAP[id].traits.some(t => tankTraits.has(t)));
+    const hasCarry = ids.some(id => CHAMP_MAP[id].traits.some(t => carryTraits.has(t)));
+    const jazzBonus = ev.counts["爵士乐"] >= 2 ? 6 : (ev.counts["爵士乐"] === 1 ? 2 : 0);
+    const dancerBonus = ev.counts["舞者"] >= 2 ? 6 : (ev.counts["舞者"] === 1 ? 2 : 0);
+    const lowCostBonus = ids.filter(id => !core3.includes(id) && CHAMP_MAP[id].cost <= 2).length * 4;
+    const multiTraitBonus = ids.reduce((s, id) => s + CHAMP_MAP[id].traits.filter(t => !SOLO_TRAITS.has(t)).length, 0) * 1.2;
+    return (
+      ev.nonUniqueActiveCount * 22 +
+      ev.tierScore * 3 +
+      (hasTank ? 10 : 0) +
+      (hasCarry ? 10 : 0) +
+      jazzBonus +
+      dancerBonus +
+      lowCostBonus +
+      multiTraitBonus -
+      ev.totalCost * 0.9
+    );
+  }
+
+  // Greedy fill to 6
+  while (board6.length < 6) {
+    let bestCand = null;
+    let bestScore = -Infinity;
+    for (const c of pool6) {
+      if (!isCompatibleAdd(board6, c.id)) continue;
+      const sc = scoreTrans([...board6, c.id]);
+      if (sc > bestScore) {
+        bestScore = sc;
+        bestCand = c.id;
+      }
+    }
+    if (!bestCand) break;
+    board6.push(bestCand);
+  }
+
+  // 1-opt refinement for fillers
+  for (let pass = 0; pass < 2; pass++) {
+    let improved = false;
+    for (let i = 3; i < board6.length; i++) {
+      let curBest = scoreTrans(board6);
+      let bestRepl = board6[i];
+      const base = board6.filter((_, idx) => idx !== i);
+      for (const c of pool6) {
+        if (!isCompatibleAdd(base, c.id)) continue;
+        const sc = scoreTrans([...base, c.id]);
+        if (sc > curBest + 0.01) {
+          curBest = sc;
+          bestRepl = c.id;
+          improved = true;
+        }
+      }
+      board6[i] = bestRepl;
+    }
+    if (!improved) break;
+  }
+
+  // Lv 7: add 1 unit (cost 2-4)
+  const pool7 = CHAMPIONS.filter(c =>
+    c.cost >= 2 && c.cost <= 4 &&
+    c.slots === 1 &&
+    !c.isSona && !c.isSmeech &&
+    !excludedSet.has(c.id) &&
+    isCompatibleAdd(board6, c.id)
+  );
+  let best7Add = null;
+  let best7Score = -Infinity;
+  for (const c of pool7) {
+    const ev = evaluateBoard([...board6, c.id], collabSet, emblems, null);
+    const sc = ev.nonUniqueActiveCount * 24 + ev.tierScore * 4 + (c.cost === 4 ? 5 : c.cost === 3 ? 3 : 1);
+    if (sc > best7Score) {
+      best7Score = sc;
+      best7Add = c.id;
+    }
+  }
+  const board7 = best7Add ? [...board6, best7Add] : [...board6];
+
+  const eval6 = evaluateBoard(board6, collabSet, emblems, null);
+  const eval7 = evaluateBoard(board7, collabSet, emblems, null);
+  const carry6 = pickBestCarry(board6);
+  const carry7 = pickBestCarry(board7);
+
+  return {
+    board6,
+    board7,
+    eval6,
+    eval7,
+    carry6,
+    carry7,
+    lv7Add: best7Add
+  };
+}
+
+function buildLv9(transition, core3, collabSet, emblems, excludedSet) {
+  // 目标：9人口，在「未上史密奇前」就能稳开 >= 9 非唯一羁绊，从而 9 级必出史密奇；
+  // 上史密奇后（替换 1 张最低价值牌）同样保持高羁绊（尽量 >= 9）。
+  const candidates = CHAMPIONS.filter(c =>
+    c.cost <= 5 &&
+    c.slots === 1 &&
+    !c.isSona &&
+    !c.isSmeech &&
+    !excludedSet.has(c.id)
+  );
+
+  const transSet = new Set(transition.board7);
+
+  const tankTraits9 = new Set(["护卫", "主宰", "主唱"]);
+  const carryTraits9 = new Set(["花式射手", "迅击鼓手", "安可", "法师", "音乐制作人", "舞者", "非主流"]);
+
+  function scoreLv9Pre(ids) {
+    const ev = evaluateBoard(ids, collabSet, emblems, null);
+    const keepCore = ids.filter(id => core3.includes(id)).length;
+    const keepTrans = ids.filter(id => transSet.has(id)).length;
+    const hasJazz = ev.counts["爵士乐"] >= 1 ? 1 : 0;
+    const hasDancer = ev.counts["舞者"] >= 1 ? 1 : 0;
+    const hasTank = ids.some(id => CHAMP_MAP[id].traits.some(t => tankTraits9.has(t)));
+    const hasCarry = ids.some(id => CHAMP_MAP[id].traits.some(t => carryTraits9.has(t)));
+    // 硬性优先：非唯一羁绊数冲到 9+
+    const traitBonus = ev.nonUniqueActiveCount >= 9
+      ? 900 + (ev.nonUniqueActiveCount - 9) * 35
+      : ev.nonUniqueActiveCount * 95;
+    return (
+      traitBonus +
+      ev.tierScore * 4 +
+      (hasTank ? 8 : 0) +
+      (hasCarry ? 8 : 0) +
+      keepCore * 10 +
+      keepTrans * 5 +
+      (hasJazz + hasDancer) * 4 +
+      ev.totalCost * 1.4
+    );
+  }
+
+  // 多起点搜索：起点1从核心3合奏出发，起点2从过渡6人口前4张出发，起点3从高密度多羁绊卡出发
+  const starts = [
+    [...core3],
+    transition.board6.slice(0, 4),
+    core3.slice(0, 2)
+  ];
+
+  let bestPreBoard = null;
+  let bestPreScore = -Infinity;
+
+  for (const start of starts) {
+    let board = [...start].filter(id => !excludedSet.has(id));
+    while (board.length < 9) {
+      let bestId = null;
+      let bestSc = -Infinity;
+      for (const c of candidates) {
+        if (!isCompatibleAdd(board, c.id)) continue;
+        const sc = scoreLv9Pre([...board, c.id]);
+        if (sc > bestSc) {
+          bestSc = sc;
+          bestId = c.id;
+        }
+      }
+      if (!bestId) break;
+      board.push(bestId);
+    }
+
+    // 局部 1-opt 优化
+    for (let pass = 0; pass < 3; pass++) {
+      let improved = false;
+      for (let i = 0; i < board.length; i++) {
+        let curBest = scoreLv9Pre(board);
+        let bestRepl = board[i];
+        const base = board.filter((_, idx) => idx !== i);
+        for (const c of candidates) {
+          if (!isCompatibleAdd(base, c.id)) continue;
+          const sc = scoreLv9Pre([...base, c.id]);
+          if (sc > curBest + 0.05) {
+            curBest = sc;
+            bestRepl = c.id;
+            improved = true;
+          }
+        }
+        board[i] = bestRepl;
+      }
+      if (!improved) break;
+    }
+
+    const finalSc = scoreLv9Pre(board);
+    if (finalSc > bestPreScore) {
+      bestPreScore = finalSc;
+      bestPreBoard = board;
+    }
+  }
+
+  const preEval = evaluateBoard(bestPreBoard, collabSet, emblems, null);
+  const smeechUnlocked = preEval.nonUniqueActiveCount >= 9;
+
+  // 硬门槛：若前置阵无法达到 9 个非唯一羁绊，绝不呈现带史密奇的假解锁阵容
+  if (!smeechUnlocked) {
+    return {
+      smeechUnlocked: false,
+      preBoard: bestPreBoard,
+      preEval,
+      board: bestPreBoard,
+      eval: preEval,
+      swapOutForSmeech: null
+    };
+  }
+
+  // 前置阵达标后：选择替换掉 1 张最不伤羁绊且费用偏低的棋子换上史密奇
+  let bestSwapOut = bestPreBoard[0];
+  let bestWithSmeechBoard = null;
+  let bestWithSmeechScore = -Infinity;
+
+  for (const dropId of bestPreBoard) {
+    const next = [...bestPreBoard.filter(id => id !== dropId), "史密奇"];
+    const ev = evaluateBoard(next, collabSet, emblems, null);
+    const sc =
+      ev.nonUniqueActiveCount * 60 +
+      ev.tierScore * 5 +
+      ev.totalCost * 2 -
+      (CHAMP_MAP[dropId].cost * 3);
+    if (sc > bestWithSmeechScore) {
+      bestWithSmeechScore = sc;
+      bestSwapOut = dropId;
+      bestWithSmeechBoard = next;
+    }
+  }
+
+  return {
+    smeechUnlocked: true,
+    preBoard: bestPreBoard,
+    preEval,
+    board: bestWithSmeechBoard,
+    eval: evaluateBoard(bestWithSmeechBoard, collabSet, emblems, null),
+    swapOutForSmeech: bestSwapOut
+  };
+}
+
+function findBestSonaBand(boardIds, collabSet, emblems) {
+  const baseEval = evaluateBoard(boardIds, collabSet, emblems, null);
+  let bestBand = null;
+  let bestScore = -Infinity;
+  let bestGainDesc = "";
+
+  for (const band of Object.keys(BAND_TRAITS)) {
+    const ev = evaluateBoard(boardIds, collabSet, emblems, band);
+    const prevTrait = baseEval.traits.find(t => t.name === band);
+    const nextTrait = ev.traits.find(t => t.name === band);
+    const prevTier = prevTrait ? prevTrait.activeTier : 0;
+    const nextTier = nextTrait ? nextTrait.activeTier : 0;
+    const prevCount = prevTrait ? prevTrait.count : 0;
+
+    let sc = 0;
+    if (prevTier === 0 && nextTier > 0) {
+      sc += 100 + nextTier * 12; // 新激活一支乐队羁绊！
+    } else if (nextTier > prevTier) {
+      sc += 85 + nextTier * 15; // 提升乐队羁绊层级！
+    } else if (prevCount > 0) {
+      sc += 10 + prevCount * 3;
+    } else {
+      sc += 1;
+    }
+    sc += ev.nonUniqueActiveCount * 5;
+
+    if (sc > bestScore) {
+      bestScore = sc;
+      bestBand = band;
+      if (prevTier === 0 && nextTier > 0) {
+        bestGainDesc = `激活【${band} (${nextTier})】，总非唯一羁绊 +1`;
+      } else if (nextTier > prevTier) {
+        bestGainDesc = `将【${band}】从 ${prevTier} 层提升至 ${nextTier} 层`;
+      } else if (prevCount > 0) {
+        bestGainDesc = `补足【${band}】至 ${prevCount + 1} 人口（场上已有该乐队单位）`;
+      } else {
+        bestGainDesc = `补挂【${band}】提供团队光环效果`;
+      }
+    }
+  }
+
+  return { band: bestBand, gainDesc: bestGainDesc };
+}
+
+function buildLv10Routes(lv9, collabSet, emblems, excludedSet) {
+  // 路线 A：平滑转型（保留 9 级主力框架，直接上 10 补娑娜；顺手尝试把 1 张最低费打工牌升级为 4/5 费高质牌）
+  const baseA = [...lv9.board, "娑娜"];
+  const candidatesA = CHAMPIONS.filter(c =>
+    c.cost >= 4 && c.cost <= 5 &&
+    c.slots === 1 &&
+    !c.isSona && !c.isSmeech &&
+    !excludedSet.has(c.id)
+  );
+
+  function scoreRouteA(ids) {
+    const sonaPick = findBestSonaBand(ids, collabSet, emblems);
+    const ev = evaluateBoard(ids, collabSet, emblems, sonaPick.band);
+    const keptFromLv9 = ids.filter(id => lv9.board.includes(id)).length;
+    return {
+      score:
+        ev.nonUniqueActiveCount * 42 +
+        ev.tierScore * 6 +
+        ev.totalCost * 2.5 +
+        ev.highCostCount * 8 +
+        keptFromLv9 * 10,
+      ev,
+      sonaPick
+    };
+  }
+
+  let bestA = { board: baseA, ...scoreRouteA(baseA) };
+  // 允许最多替换 1 张低费打工牌（<=2费）为 4/5 费高费卡，保持平滑
+  const lowCostInLv9 = lv9.board.filter(id => CHAMP_MAP[id].cost <= 2);
+  for (const dropId of lowCostInLv9) {
+    const withoutDrop = baseA.filter(id => id !== dropId);
+    for (const c of candidatesA) {
+      if (!isCompatibleAdd(withoutDrop, c.id)) continue;
+      const candBoard = [...withoutDrop, c.id];
+      const res = scoreRouteA(candBoard);
+      if (res.score > bestA.score + 6) {
+        bestA = { board: candBoard, ...res };
+      }
+    }
+  }
+
+  // 路线 B：纯高费九五（移出全部 2 费卡，只留 3–5 费高质单卡 + 娑娜 + 已解锁时的史密奇）
+  const poolB = CHAMPIONS.filter(c =>
+    c.cost >= 3 && c.cost <= 5 &&
+    c.slots === 1 &&
+    !c.isSona && !c.isSmeech &&
+    !excludedSet.has(c.id)
+  );
+
+  function scoreRouteB(ids) {
+    const sonaPick = findBestSonaBand(ids, collabSet, emblems);
+    const ev = evaluateBoard(ids, collabSet, emblems, sonaPick.band);
+    const fiveCostCount = ids.filter(id => CHAMP_MAP[id].cost === 5).length;
+    const fourCostCount = ids.filter(id => CHAMP_MAP[id].cost === 4).length;
+    const keepLv9Bonus = ids.filter(id => lv9.board.includes(id)).length * 2.5;
+    return {
+      score:
+        ev.nonUniqueActiveCount * 38 +
+        ev.tierScore * 9 +
+        fiveCostCount * 22 +
+        fourCostCount * 12 +
+        ev.totalCost * 3.5 +
+        keepLv9Bonus,
+      ev,
+      sonaPick
+    };
+  }
+
+  // 起点：固定核心（若 9 级前置未达标则不强塞史密奇）+ 9 级已有 4/5 费卡（最多保留 3 张）
+  const fixedB = lv9.smeechUnlocked ? ["史密奇", "娑娜"] : ["娑娜"];
+  const lv9High = lv9.board.filter(id => CHAMP_MAP[id].cost >= 4 && !CHAMP_MAP[id].isSmeech).slice(0, 3);
+  let boardB = [...fixedB, ...lv9High];
+
+  while (boardB.length < 10) {
+    let bestId = null;
+    let bestSc = -Infinity;
+    for (const c of poolB) {
+      if (!isCompatibleAdd(boardB, c.id)) continue;
+      const r = scoreRouteB([...boardB, c.id]);
+      if (r.score > bestSc) {
+        bestSc = r.score;
+        bestId = c.id;
+      }
+    }
+    if (!bestId) break;
+    boardB.push(bestId);
+  }
+
+  // 1-opt 优化（保持固定核心不动）
+  for (let pass = 0; pass < 2; pass++) {
+    let improved = false;
+    for (let i = fixedB.length; i < boardB.length; i++) {
+      let cur = scoreRouteB(boardB).score;
+      let bestRepl = boardB[i];
+      const base = boardB.filter((_, idx) => idx !== i);
+      for (const c of poolB) {
+        if (!isCompatibleAdd(base, c.id)) continue;
+        const r = scoreRouteB([...base, c.id]);
+        if (r.score > cur + 0.1) {
+          cur = r.score;
+          bestRepl = c.id;
+          improved = true;
+        }
+      }
+      boardB[i] = bestRepl;
+    }
+    if (!improved) break;
+  }
+
+  const finalB = scoreRouteB(boardB);
+
+  return {
+    A: {
+      board: sortBoardDisplay(bestA.board),
+      eval: bestA.ev,
+      sonaBand: bestA.sonaPick.band,
+      sonaGain: bestA.sonaPick.gainDesc
+    },
+    B: {
+      board: sortBoardDisplay(boardB),
+      eval: finalB.ev,
+      sonaBand: finalB.sonaPick.band,
+      sonaGain: finalB.sonaPick.gainDesc
+    }
+  };
+}
+
+function sortBoardDisplay(ids) {
+  return [...ids].sort((a, b) => {
+    const ca = CHAMP_MAP[a];
+    const cb = CHAMP_MAP[b];
+    if (cb.cost !== ca.cost) return cb.cost - ca.cost;
+    return ca.name.localeCompare(cb.name, "zh-CN");
+  });
+}
+
+function computePlan() {
+  if (state.selectedCollab.length < 3 || state.selectedCollab.length > 6) {
+    state.result = null;
+    return;
+  }
+  const collabSet = new Set(state.selectedCollab);
+  const excludedSet = new Set(state.excludedIds);
+  const rankedCores = rankCore3Combos(state.selectedCollab, state.selectedEmblems);
+  if (rankedCores.length === 0) {
+    state.result = null;
+    return;
+  }
+  if (state.coreComboIdx >= rankedCores.length) state.coreComboIdx = 0;
+  const chosenCore = rankedCores[state.coreComboIdx];
+
+  const transition = buildTransition(chosenCore.combo, collabSet, state.selectedEmblems, excludedSet);
+  const lv9 = buildLv9(transition, chosenCore.combo, collabSet, state.selectedEmblems, excludedSet);
+  const lv10 = buildLv10Routes(lv9, collabSet, state.selectedEmblems, excludedSet);
+
+  state.result = {
+    rankedCores: rankedCores.slice(0, 4),
+    chosenCore,
+    transition,
+    lv9,
+    lv10,
+    collabSet
+  };
+}
+
+// ============================================================================
+// 4. UI 渲染与交互
+// ============================================================================
+
+const $ = id => document.getElementById(id);
+
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("opacity-0", "translate-y-4");
+  el.classList.add("opacity-100", "translate-y-0");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
+    el.classList.add("opacity-0", "translate-y-4");
+    el.classList.remove("opacity-100", "translate-y-0");
+  }, 2200);
+}
+
+function toggleCollab(id) {
+  const c = CHAMP_MAP[id];
+  if (!c) return;
+  if (c.isSona) {
+    showToast("娑娜是固定核心，无需选入本局随机合奏池");
+    return;
+  }
+  state.isDemo = false;
+  const idx = state.selectedCollab.indexOf(id);
+  if (idx >= 0) {
+    state.selectedCollab.splice(idx, 1);
+  } else {
+    if (state.selectedCollab.length >= 6) {
+      showToast("最多选择 6 名合奏弈子");
+      return;
+    }
+    if (c.isAkali && state.selectedCollab.some(x => CHAMP_MAP[x].isAkali)) {
+      showToast("双版本阿卡丽互斥，请先移除另一个版本");
+      return;
+    }
+    state.selectedCollab.push(id);
+  }
+  state.coreComboIdx = 0;
+  if (state.selectedCollab.length >= 3) {
+    computePlan();
+  } else {
+    state.result = null;
+  }
+  renderAll();
+}
+
+function toggleEmblem(trait) {
+  const idx = state.selectedEmblems.indexOf(trait);
+  if (idx >= 0) {
+    state.selectedEmblems.splice(idx, 1);
+  } else {
+    if (state.selectedEmblems.length >= 2) {
+      showToast("最多同时选择 2 个职业转职纹章");
+      return;
+    }
+    state.selectedEmblems.push(trait);
+  }
+  if (state.selectedCollab.length >= 3) computePlan();
+  renderAll();
+}
+
+function excludeChamp(id) {
+  if (state.selectedCollab.includes(id) || id === "史密奇" || id === "娑娜") {
+    showToast("核心弈子不可排除");
+    return;
+  }
+  if (!state.excludedIds.includes(id)) {
+    state.excludedIds.push(id);
+    computePlan();
+    renderAll();
+    showToast(`已排除【${id}】并重新配阵`);
+  }
+}
+
+function openChampModal(id) {
+  const c = CHAMP_MAP[id];
+  if (!c) return;
+  $("modalHeader").innerHTML = `
+    <div class="flex items-center gap-2">
+      <span class="rounded px-1.5 py-0.5 text-xs font-bold cost-badge-${c.cost}">${c.cost}费</span>
+      <h3 class="text-base font-bold text-white">${c.name}</h3>
+      ${c.slots === 2 ? '<span class="rounded bg-rose-500/20 px-1.5 py-0.5 text-[11px] text-rose-300">占2人口</span>' : ""}
+    </div>
+  `;
+
+  const traitsHtml = c.traits.map(t => {
+    const isSolo = SOLO_TRAITS.has(t);
+    return `<span class="rounded-md border ${isSolo ? "border-slate-700 bg-slate-800/80 text-slate-300" : "border-violet-500/40 bg-violet-500/15 text-violet-200"} px-2 py-0.5 text-xs">${t}${isSolo ? " · 唯一" : ""}</span>`;
+  }).join("");
+
+  const unlockHtml = c.unlock
+    ? `<div class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
+        <div class="text-xs font-bold text-amber-300 mb-1">🔒 局内任务解锁条件（${c.unlock.level}）</div>
+        <div class="text-xs text-amber-100 leading-relaxed">${c.unlock.desc}</div>
+      </div>`
+    : `<div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-xs text-emerald-200">
+        ✓ 常规卡池弈子，无需任务解锁，对应等级商店直接刷新。
+      </div>`;
+
+  const aliasHtml = c.aliases.length
+    ? `<div class="text-xs text-slate-400">常用外号：${c.aliases.join("、")}</div>`
+    : "";
+
+  $("modalBody").innerHTML = `
+    <div class="flex flex-wrap gap-1.5">${traitsHtml}</div>
+    ${aliasHtml}
+    ${unlockHtml}
+  `;
+
+  const canExclude = state.result && !state.selectedCollab.includes(id) && !c.isSona && !c.isSmeech;
+  $("modalActions").innerHTML = canExclude
+    ? `<button id="modalBtnExclude" type="button" class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 text-xs font-medium text-amber-200 hover:bg-amber-500/25">排除此牌并重算</button>`
+    : "";
+
+  if (canExclude) {
+    $("modalBtnExclude").addEventListener("click", () => {
+      $("champModal").classList.add("hidden");
+      excludeChamp(id);
+    });
+  }
+
+  $("champModal").classList.remove("hidden");
+}
+
+function renderChampCard(id, opts = {}) {
+  const c = CHAMP_MAP[id];
+  if (!c) return "";
+  const badges = [];
+  if (opts.isCollab) badges.push('<span class="rounded bg-fuchsia-500/30 px-1 py-0.2 text-[10px] font-semibold text-fuchsia-200">合奏</span>');
+  if (opts.isCarry) badges.push('<span class="rounded bg-amber-500/30 px-1 py-0.2 text-[10px] font-semibold text-amber-200">过渡C</span>');
+  if (opts.isNew) badges.push('<span class="rounded bg-sky-500/30 px-1 py-0.2 text-[10px] font-semibold text-sky-200">补牌</span>');
+  if (c.unlock) badges.push('<span class="rounded bg-rose-500/25 px-1 py-0.2 text-[10px] font-semibold text-rose-200">🔒解锁</span>');
+
+  const shortTraits = c.traits.map(t => `<span class="text-[10px] text-slate-400">${t}</span>`).join('<span class="text-slate-600">·</span>');
+
+  return `
+    <button type="button" data-champ-detail="${c.id}" class="group relative flex flex-col justify-between rounded-xl border-l-4 border border-slate-800 bg-slate-950/90 p-2 text-left hover:bg-slate-800/80 active:scale-[0.98] transition cost-${c.cost}">
+      <div class="flex items-start justify-between gap-1">
+        <span class="text-xs font-bold text-white leading-tight truncate">${c.name}</span>
+        <span class="shrink-0 rounded px-1 py-0.2 text-[10px] font-bold cost-badge-${c.cost}">${c.cost}费</span>
+      </div>
+      <div class="mt-1 flex flex-wrap items-center gap-0.5 leading-tight">${shortTraits}</div>
+      ${badges.length ? `<div class="mt-1.5 flex flex-wrap gap-1">${badges.join("")}</div>` : ""}
+    </button>
+  `;
+}
+
+function renderTraitsBar(evalRes, sonaBand = null) {
+  const activeNonUnique = evalRes.traits.filter(t => t.isActive && !t.isSolo);
+  const activeSolo = evalRes.traits.filter(t => t.isActive && t.isSolo);
+  const inactive = evalRes.traits.filter(t => !t.isActive && t.count > 0).slice(0, 6);
+
+  const renderBadge = t => {
+    const bpText = t.bps.join("/");
+    const isSonaBoosted = sonaBand && t.name === sonaBand;
+    if (t.isActive && !t.isSolo) {
+      return `
+        <span class="inline-flex items-center gap-1 rounded-lg border ${t.isCollab ? "border-fuchsia-500/50 bg-fuchsia-500/15 text-fuchsia-200" : isSonaBoosted ? "border-amber-400/60 bg-amber-500/15 text-amber-200" : "border-violet-500/40 bg-violet-500/15 text-violet-100"} px-2 py-0.5 text-xs font-medium">
+          <span>${t.name}</span>
+          <span class="font-bold">${t.count}</span>
+          <span class="text-[10px] opacity-70">(${bpText})</span>
+          ${isSonaBoosted ? '<span class="text-[10px] text-amber-300">★客串</span>' : ""}
+        </span>
+      `;
+    }
+    if (t.isActive && t.isSolo) {
+      return `
+        <span class="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-xs text-cyan-200">
+          <span>${t.name}</span>
+          <span class="text-[10px] opacity-75">唯一</span>
+        </span>
+      `;
+    }
+    return `
+      <span class="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/60 px-1.5 py-0.5 text-[11px] text-slate-500">
+        ${t.name} ${t.count}/${t.bps[0]}
+      </span>
+    `;
+  };
+
+  return `
+    <div class="mt-3 space-y-2 rounded-xl border border-slate-800/80 bg-slate-950/60 p-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+        <span class="font-semibold text-slate-300">
+          已激活非唯一羁绊：<strong class="text-violet-300">${evalRes.nonUniqueActiveCount} 个</strong>
+          ${activeSolo.length ? `<span class="text-slate-500 ml-1.5">（另含 ${activeSolo.length} 个唯一羁绊，不计入 9 羁绊）</span>` : ""}
+        </span>
+        ${state.selectedEmblems.length ? `<span class="text-amber-300">含纹章：${state.selectedEmblems.join("、")}</span>` : ""}
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        ${activeNonUnique.map(renderBadge).join("")}
+        ${activeSolo.map(renderBadge).join("")}
+      </div>
+      ${(() => {
+        const nearEmblems = evalRes.traits
+          .filter(t => t.isClass && t.bps.some(bp => bp === t.count + 1))
+          .map(t => `${t.name}转(${t.count}→${t.count + 1})`);
+        return nearEmblems.length
+          ? `<div class="pt-1 border-t border-slate-800/70 text-[11px] text-amber-300/90">💡 差 1 开下一层，可留意纹章：${nearEmblems.slice(0, 4).join("、")}</div>`
+          : "";
+      })()}
+      ${inactive.length ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-slate-800/70"><span class="text-[10px] text-slate-500 self-center mr-1">未激活:</span>${inactive.map(renderBadge).join("")}</div>` : ""}
+    </div>
+  `;
+}
+
+function renderInputSection() {
+  const count = state.selectedCollab.length;
+  $("selectedCountBadge").textContent = `已选 ${count} / 6`;
+  $("demoHint").classList.toggle("hidden", !state.isDemo);
+
+  // Selected chips
+  if (count === 0) {
+    $("selectedChips").innerHTML = '<span class="text-xs text-slate-500">暂未选择，请上方搜索或展开下方 94 人列表点选（至少 3 名）</span>';
+  } else {
+    $("selectedChips").innerHTML = state.selectedCollab.map(id => {
+      const c = CHAMP_MAP[id];
+      return `
+        <button type="button" data-remove-collab="${id}" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-white hover:border-rose-400/60 hover:bg-rose-500/15 transition">
+          <span class="rounded px-1 text-[10px] font-bold cost-badge-${c.cost}">${c.cost}费</span>
+          <span>${c.name}</span>
+          <span class="text-slate-400 text-xs">×</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  // Emblems
+  $("btnClearEmblems").classList.toggle("hidden", state.selectedEmblems.length === 0);
+  $("emblemPicker").innerHTML = EMBLEM_LIST.map(trait => {
+    const active = state.selectedEmblems.includes(trait);
+    return `
+      <button type="button" data-emblem="${trait}" class="rounded-lg border px-2 py-1 text-xs font-medium transition ${
+        active
+          ? "border-amber-400 bg-amber-500/20 text-amber-200 shadow-sm"
+          : "border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-600 hover:text-slate-200"
+      }">
+        ${active ? "✓ " : "+ "}${trait}转
+      </button>
+    `;
+  }).join("");
+
+  // Validation & Generate Button
+  const btnGen = $("btnGenerate");
+  if (count < 3) {
+    btnGen.disabled = true;
+    $("inputValidationMsg").innerHTML = `<span class="text-amber-300">还差 ${3 - count} 名合奏弈子即可生成</span>`;
+  } else {
+    btnGen.disabled = false;
+    $("inputValidationMsg").innerHTML = `<span class="text-emerald-300">已满足 3–6 名条件，点击生成或修改选项实时更新</span>`;
+  }
+
+  // 94-Champion Picker
+  $("pickerBody").classList.toggle("hidden", !state.pickerOpen);
+  $("pickerToggleText").textContent = state.pickerOpen ? "收起列表 ▴" : "展开列表 ▾";
+
+  if (state.pickerOpen) {
+    const tabs = [
+      { key: "all", label: "全部 (94)" },
+      { key: 1, label: "1费 (15)" },
+      { key: 2, label: "2费 (18)" },
+      { key: 3, label: "3费 (16)" },
+      { key: 4, label: "4费 (22)" },
+      { key: 5, label: "5费 (19)" },
+      { key: 7, label: "7费 (4)" }
+    ];
+    $("costTabs").innerHTML = tabs.map(t => `
+      <button type="button" data-cost-tab="${t.key}" class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+        String(state.activeCostTab) === String(t.key)
+          ? "bg-violet-600 text-white"
+          : "bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+      }">${t.label}</button>
+    `).join("");
+
+    const costsToShow = state.activeCostTab === "all"
+      ? [1, 2, 3, 4, 5, 7]
+      : [Number(state.activeCostTab)];
+
+    $("championGrid").innerHTML = costsToShow.map(cost => {
+      const group = CHAMPIONS.filter(c => c.cost === cost);
+      const pills = group.map(c => {
+        const selected = state.selectedCollab.includes(c.id);
+        const unlockTag = c.unlock
+          ? `<span class="ml-1 text-[11px] font-normal ${selected ? "text-violet-200" : "text-amber-300/90"}">需解锁</span>`
+          : "";
+        if (c.isSona) {
+          return `
+            <span class="inline-flex items-center rounded-xl border border-slate-700/80 border-l-4 cost-7 bg-fuchsia-500/10 px-3 py-2 text-xs font-medium text-fuchsia-200 opacity-80 select-none">
+              ${c.name}<span class="ml-1 text-[11px] text-fuchsia-300/80">固定核心</span>
+            </span>
+          `;
+        }
+        return `
+          <button type="button" data-pick-collab="${c.id}" class="inline-flex items-center rounded-xl border border-l-4 cost-${c.cost} px-3 py-2 text-xs font-medium transition active:scale-95 ${
+            selected
+              ? "border-violet-400 bg-violet-600/35 text-white font-semibold ring-1 ring-violet-400/70 shadow-sm"
+              : "border-slate-700/80 bg-slate-900/90 text-slate-100 hover:bg-slate-800"
+          }">
+            ${selected ? '<span class="mr-1 text-violet-200">✓</span>' : ""}
+            <span>${c.name}</span>${unlockTag}
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div>
+          <div class="mb-2 flex items-center gap-2">
+            <span class="rounded-md px-2 py-0.5 text-xs font-bold cost-badge-${cost}">${cost}费</span>
+            <span class="text-xs font-medium text-slate-400">${group.length} 名</span>
+          </div>
+          <div class="flex flex-wrap gap-2">${pills}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Excluded bar
+  const hasEx = state.excludedIds.length > 0;
+  $("excludedBar").classList.toggle("hidden", !hasEx);
+  if (hasEx) {
+    $("excludedList").innerHTML = state.excludedIds.map(id => `
+      <button type="button" data-unexclude="${id}" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[11px] hover:bg-amber-500/30">${id} ×</button>
+    `).join("");
+  }
+}
+
+function renderOutputSection() {
+  const res = state.result;
+  $("outputSection").classList.toggle("hidden", !res);
+  if (!res) return;
+
+  const { rankedCores, chosenCore, transition, lv9, lv10, collabSet } = res;
+
+  // 1. Core 3 Collab
+  if (rankedCores.length > 1) {
+    $("coreComboSwitcher").innerHTML = rankedCores.map((_, i) => `
+      <button type="button" data-core-idx="${i}" class="rounded-md px-2 py-0.5 text-xs font-medium transition ${
+        i === state.coreComboIdx ? "bg-fuchsia-600 text-white" : "bg-slate-800 text-slate-400 hover:text-white"
+      }">方案 ${i + 1}</button>
+    `).join("");
+  } else {
+    $("coreComboSwitcher").innerHTML = "";
+  }
+
+  $("core3Content").innerHTML = `
+    <div class="grid grid-cols-3 gap-2">
+      ${chosenCore.combo.map(id => renderChampCard(id, { isCollab: true })).join("")}
+    </div>
+    <p class="mt-2.5 text-xs text-slate-300 leading-relaxed">
+      <span class="font-semibold text-fuchsia-300">选择理由：</span>${chosenCore.reason}
+    </p>
+  `;
+
+  // 2. Lv 6/7 Transition
+  $("btnTrans6").className = `rounded-md px-2.5 py-1 font-medium transition ${state.transLevel === 6 ? "bg-emerald-600 text-white" : "text-slate-400 hover:text-white"}`;
+  $("btnTrans7").className = `rounded-md px-2.5 py-1 font-medium transition ${state.transLevel === 7 ? "bg-emerald-600 text-white" : "text-slate-400 hover:text-white"}`;
+
+  const tBoard = state.transLevel === 6 ? transition.board6 : transition.board7;
+  const tEval = state.transLevel === 6 ? transition.eval6 : transition.eval7;
+  const tCarry = state.transLevel === 6 ? transition.carry6 : transition.carry7;
+
+  $("transitionContent").innerHTML = `
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+      ${sortBoardDisplay(tBoard).map(id => renderChampCard(id, {
+        isCollab: collabSet.has(id),
+        isCarry: id === tCarry,
+        isNew: state.transLevel === 7 && id === transition.lv7Add
+      })).join("")}
+    </div>
+    <p class="mt-2.5 text-xs text-slate-300 leading-relaxed">
+      <span class="font-semibold text-emerald-300">过渡思路：</span>
+      核心 3 合奏尽快登场开始叠 20 次合奏触发；由 <strong class="text-amber-300">${tCarry}（${CHAMP_MAP[tCarry].cost}费）</strong> 担任前期过渡 C 稳血。
+      ${transition.lv7Add ? `7 级补 <strong class="text-sky-300">${transition.lv7Add}（${CHAMP_MAP[transition.lv7Add].cost}费）</strong> 进一步拉高羁绊与战力，目标保血速上 9 级。` : ""}
+    </p>
+    ${renderTraitsBar(tEval)}
+  `;
+
+  // 3. Lv 9 Smeech Unlock
+  const preCount = lv9.preEval.nonUniqueActiveCount;
+  const postCount = lv9.eval.nonUniqueActiveCount;
+  const badgeEl = $("lv9TraitCounter");
+  if (lv9.smeechUnlocked) {
+    badgeEl.className = "rounded-full bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-0.5 text-xs font-bold text-emerald-300";
+    badgeEl.textContent = `前置 ${preCount} 羁绊 · 稳出史密奇`;
+  } else {
+    badgeEl.className = "rounded-full bg-rose-500/20 border border-rose-500/40 px-2.5 py-0.5 text-xs font-bold text-rose-300";
+    badgeEl.textContent = `前置仅 ${preCount} 羁绊 · 还差 ${9 - preCount} 个（未达解锁线）`;
+  }
+
+  const lv9BannerHtml = lv9.smeechUnlocked
+    ? `<div class="mb-2.5 rounded-xl border border-sky-500/30 bg-sky-500/10 p-2.5 text-xs text-sky-100 leading-relaxed">
+        <strong>两步解锁：</strong>刚上 9 级未出史密奇前，先上 <strong class="text-white">${lv9.swapOutForSmeech}（${CHAMP_MAP[lv9.swapOutForSmeech].cost}费）</strong> 凑齐 <strong class="text-emerald-300">${preCount} 个非唯一羁绊</strong> 触发史密奇解锁；下回合商店刷出 <strong class="text-rose-300">史密奇（7费）</strong> 后，卖掉/换下 <strong>${lv9.swapOutForSmeech}</strong> 上史密奇（换上后保持 ${postCount} 个非唯一羁绊）。
+      </div>`
+    : `<div class="mb-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-200 leading-relaxed">
+        <strong>未达史密奇解锁门槛：</strong>当前排除条件下的最优 9 人口前置阵仅开出 <strong>${preCount} 个</strong>非唯一羁绊，还差 <strong>${9 - preCount} 个</strong>，因此<strong>不显示带史密奇的假解锁阵容</strong>。建议勾选 1 个职业转职纹章或恢复已排除的多羁绊弈子。
+      </div>`;
+
+  $("lv9Content").innerHTML = `
+    ${lv9BannerHtml}
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+      ${sortBoardDisplay(lv9.board).map(id => renderChampCard(id, {
+        isCollab: collabSet.has(id),
+        isNew: id === "史密奇"
+      })).join("")}
+    </div>
+    ${renderTraitsBar(lv9.eval)}
+  `;
+
+  // 4. Lv 10 Endgame
+  $("btnRouteA").className = `rounded-md px-2.5 py-1 font-medium transition ${state.activeRoute === "A" ? "bg-amber-600 text-white" : "text-slate-400 hover:text-white"}`;
+  $("btnRouteB").className = `rounded-md px-2.5 py-1 font-medium transition ${state.activeRoute === "B" ? "bg-amber-600 text-white" : "text-slate-400 hover:text-white"}`;
+
+  const route = lv10[state.activeRoute];
+  const fiveCount = route.board.filter(id => CHAMP_MAP[id].cost === 5).length;
+  const sevenCount = route.board.filter(id => CHAMP_MAP[id].cost === 7).length;
+  const routeDesc = state.activeRoute === "A"
+    ? `尽量保留 9 级主力框架，直接补上娑娜并只做极小幅高费升级，转型最平滑、花钱最少。`
+    : `卸掉多余低费打工牌，围绕史密奇 + 娑娜与 ${fiveCount} 张 5 费高质单卡拉满终局上限与多羁绊质量。`;
+
+  $("lv10Content").innerHTML = `
+    <div class="mb-3 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-fuchsia-500/10 to-violet-500/15 p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-amber-200">
+          🎵 娑娜客串乐队建议：<span class="rounded bg-amber-500/30 px-2 py-0.5 text-sm text-white">${route.sonaBand}</span>
+        </div>
+        <span class="text-[11px] text-slate-300">7费×${sevenCount} · 5费×${fiveCount} · 总费用 ${route.eval.totalCost}</span>
+      </div>
+      <p class="mt-1 text-xs text-amber-100/90">${route.sonaGain}（10 级不硬卡合奏数量，以高费战力与羁绊质量为先）。</p>
+    </div>
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5">
+      ${route.board.map(id => renderChampCard(id, {
+        isCollab: collabSet.has(id) || id === "娑娜",
+        isNew: id === "娑娜"
+      })).join("")}
+    </div>
+    <p class="mt-2.5 text-xs text-slate-300"><span class="font-semibold text-amber-300">路线说明：</span>${routeDesc}</p>
+    ${renderTraitsBar(route.eval, route.sonaBand)}
+  `;
+
+  // 5. Transition Timeline
+  $("timelineRouteLabel").textContent = state.activeRoute === "A" ? "路线 A · 平滑转型" : "路线 B · 高费九五";
+  renderTimeline(transition, lv9, route);
+
+  // 6. Unlockable Champions Summary across the active route
+  const allUsed = new Set([...transition.board7, ...lv9.preBoard, ...lv9.board, ...route.board]);
+  const unlockables = [...allUsed]
+    .map(id => CHAMP_MAP[id])
+    .filter(c => c && c.unlock)
+    .sort((a, b) => a.cost - b.cost);
+
+  $("unlockSummaryContent").innerHTML = unlockables.map(c => `
+    <div class="rounded-xl border border-slate-800 bg-slate-950/70 p-2.5">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <div class="flex items-center gap-1.5">
+          <span class="rounded px-1.5 py-0.2 text-[10px] font-bold cost-badge-${c.cost}">${c.cost}费</span>
+          <span class="text-xs font-bold text-white">${c.name}</span>
+        </div>
+        <span class="text-[10px] text-amber-300/90">${c.unlock.level}</span>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed">${c.unlock.desc}</p>
+    </div>
+  `).join("");
+}
+
+function diffBoards(fromIds, toIds) {
+  const fromSet = new Set(fromIds);
+  const toSet = new Set(toIds);
+  const keep = toIds.filter(id => fromSet.has(id));
+  const remove = fromIds.filter(id => !toSet.has(id));
+  const add = toIds.filter(id => !fromSet.has(id));
+  return { keep, remove, add };
+}
+
+function renderDiffBadges(ids, tone) {
+  if (!ids.length) return '<span class="text-[11px] text-slate-500">无</span>';
+  const cls = tone === "keep"
+    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+    : tone === "remove"
+      ? "border-rose-500/30 bg-rose-500/10 text-rose-200 line-through decoration-rose-400/60"
+      : "border-sky-500/30 bg-sky-500/10 text-sky-200";
+  return ids.map(id => `<span class="inline-block rounded-md border px-1.5 py-0.5 text-[11px] ${cls}">${id}(${CHAMP_MAP[id].cost})</span>`).join(" ");
+}
+
+function renderTimeline(transition, lv9, lv10Route) {
+  const d7to9 = diffBoards(transition.board7, lv9.board);
+  const d9to10 = diffBoards(lv9.board, lv10Route.board);
+
+  const steps = [
+    {
+      stage: "阶段 1 · 6–7 级过渡",
+      title: `凑 3 合奏保血叠层，${transition.carry6} 带输出装打工`,
+      body: `
+        <div class="text-xs text-slate-300">核心 3 合奏尽早登场刷满 20 次合奏触发；7 级补 <strong class="text-sky-300">${transition.lv7Add || "高羁绊卡"}</strong> 稳血攒经济上 9 级。</div>
+      `
+    },
+    {
+      stage: lv9.smeechUnlocked ? "阶段 2 · 9 级大搜解锁史密奇" : "阶段 2 · 9 级前置阵（未达史密奇线）",
+      title: lv9.smeechUnlocked
+        ? `先上 ${lv9.swapOutForSmeech} 开 ${lv9.preEval.nonUniqueActiveCount} 个非唯一羁绊 → 商店出史密奇后替换`
+        : `当前前置阵仅开 ${lv9.preEval.nonUniqueActiveCount} 个非唯一羁绊（差 ${9 - lv9.preEval.nonUniqueActiveCount} 个），需补纹章或恢复排除牌后解锁史密奇`,
+      body: `
+        <div class="space-y-1.5 text-xs">
+          <div><span class="text-emerald-400 font-medium">保留：</span>${renderDiffBadges(d7to9.keep, "keep")}</div>
+          <div><span class="text-rose-400 font-medium">卖掉：</span>${renderDiffBadges(d7to9.remove, "remove")}</div>
+          <div><span class="text-sky-400 font-medium">新增：</span>${renderDiffBadges(d7to9.add, "add")}</div>
+        </div>
+      `
+    },
+    {
+      stage: `阶段 3 · 10 级终局（${state.activeRoute === "A" ? "路线 A 平滑转型" : "路线 B 高费九五"}）`,
+      title: `上 10 级补娑娜，客串选择【${lv10Route.sonaBand}】`,
+      body: `
+        <div class="space-y-1.5 text-xs">
+          <div><span class="text-emerald-400 font-medium">保留：</span>${renderDiffBadges(d9to10.keep, "keep")}</div>
+          <div><span class="text-rose-400 font-medium">卖掉：</span>${renderDiffBadges(d9to10.remove, "remove")}</div>
+          <div><span class="text-sky-400 font-medium">新增：</span>${renderDiffBadges(d9to10.add, "add")}</div>
+        </div>
+      `
+    }
+  ];
+
+  $("timelineContent").innerHTML = steps.map((s, idx) => `
+    <div class="relative rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-violet-600 text-[11px] font-bold text-white">${idx + 1}</span>
+        <span class="text-xs font-bold text-violet-300">${s.stage}</span>
+      </div>
+      <div class="text-xs font-semibold text-white mb-2">${s.title}</div>
+      ${s.body}
+    </div>
+  `).join("");
+}
+
+function renderSearchDropdown(query) {
+  const q = query.trim();
+  const dd = $("searchDropdown");
+  $("btnClearSearch").classList.toggle("hidden", !q);
+  if (!q) {
+    dd.classList.add("hidden");
+    return;
+  }
+
+  const lower = q.toLowerCase();
+  if (INVALID_NAMES.some(bad => lower.includes(bad.toLowerCase()))) {
+    dd.innerHTML = `
+      <div class="p-3 text-xs text-rose-300">
+        查无此弈子：S19 官方 94 人名单中不包含「${q}」（网传图文可能写错名字，请从下方 94 人列表核对）。
+      </div>
+    `;
+    dd.classList.remove("hidden");
+    return;
+  }
+
+  const matches = CHAMPIONS.filter(c =>
+    c.name.toLowerCase().includes(lower) ||
+    c.pinyin.toLowerCase().includes(lower) ||
+    c.aliases.some(a => a.toLowerCase().includes(lower))
+  ).slice(0, 10);
+
+  if (matches.length === 0) {
+    dd.innerHTML = `<div class="p-3 text-xs text-slate-400">未匹配到「${q}」，请尝试正式名或展开下方 94 人列表点选。</div>`;
+    dd.classList.remove("hidden");
+    return;
+  }
+
+  dd.innerHTML = matches.map(c => {
+    const selected = state.selectedCollab.includes(c.id);
+    return `
+      <button type="button" data-search-pick="${c.id}" class="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-slate-800/80 transition">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold cost-badge-${c.cost}">${c.cost}费</span>
+          <span class="truncate text-sm font-medium text-white">${c.name}</span>
+          <span class="truncate text-[11px] text-slate-400">${c.traits.join(" · ")}</span>
+        </div>
+        <span class="shrink-0 text-xs font-medium ${c.isSona ? "text-fuchsia-300" : selected ? "text-rose-300" : "text-violet-300"}">
+          ${c.isSona ? "固定核心" : selected ? "已选（点移除）" : "+ 选择"}
+        </span>
+      </button>
+    `;
+  }).join("");
+  dd.classList.remove("hidden");
+}
+
+function renderAll() {
+  renderInputSection();
+  renderOutputSection();
+}
+
+// ============================================================================
+// 5. 事件绑定
+// ============================================================================
+
+document.addEventListener("DOMContentLoaded", () => {
+  computePlan();
+  renderAll();
+
+  const searchInput = $("searchInput");
+  searchInput.addEventListener("input", e => renderSearchDropdown(e.target.value));
+  searchInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      const firstBtn = $("searchDropdown").querySelector("[data-search-pick]");
+      if (firstBtn) {
+        toggleCollab(firstBtn.getAttribute("data-search-pick"));
+        searchInput.value = "";
+        renderSearchDropdown("");
+      }
+    }
+  });
+
+  $("btnClearSearch").addEventListener("click", () => {
+    searchInput.value = "";
+    renderSearchDropdown("");
+    searchInput.focus();
+  });
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#searchInput") && !e.target.closest("#searchDropdown")) {
+      $("searchDropdown").classList.add("hidden");
+    }
+
+    const searchPick = e.target.closest("[data-search-pick]");
+    if (searchPick) {
+      toggleCollab(searchPick.getAttribute("data-search-pick"));
+      searchInput.value = "";
+      renderSearchDropdown("");
+      return;
+    }
+
+    const removeChip = e.target.closest("[data-remove-collab]");
+    if (removeChip) {
+      toggleCollab(removeChip.getAttribute("data-remove-collab"));
+      return;
+    }
+
+    const embBtn = e.target.closest("[data-emblem]");
+    if (embBtn) {
+      toggleEmblem(embBtn.getAttribute("data-emblem"));
+      return;
+    }
+
+    const costTab = e.target.closest("[data-cost-tab]");
+    if (costTab) {
+      const val = costTab.getAttribute("data-cost-tab");
+      state.activeCostTab = val === "all" ? "all" : Number(val);
+      renderInputSection();
+      return;
+    }
+
+    const pickBtn = e.target.closest("[data-pick-collab]");
+    if (pickBtn) {
+      toggleCollab(pickBtn.getAttribute("data-pick-collab"));
+      return;
+    }
+
+    const coreBtn = e.target.closest("[data-core-idx]");
+    if (coreBtn) {
+      state.coreComboIdx = Number(coreBtn.getAttribute("data-core-idx"));
+      computePlan();
+      renderOutputSection();
+      return;
+    }
+
+    const detailBtn = e.target.closest("[data-champ-detail]");
+    if (detailBtn) {
+      openChampModal(detailBtn.getAttribute("data-champ-detail"));
+      return;
+    }
+
+    const unexBtn = e.target.closest("[data-unexclude]");
+    if (unexBtn) {
+      const id = unexBtn.getAttribute("data-unexclude");
+      state.excludedIds = state.excludedIds.filter(x => x !== id);
+      computePlan();
+      renderAll();
+      return;
+    }
+  });
+
+  $("btnTogglePicker").addEventListener("click", () => {
+    state.pickerOpen = !state.pickerOpen;
+    renderInputSection();
+  });
+
+  $("btnClearEmblems").addEventListener("click", () => {
+    state.selectedEmblems = [];
+    if (state.selectedCollab.length >= 3) computePlan();
+    renderAll();
+  });
+
+  $("btnGenerate").addEventListener("click", () => {
+    state.pickerOpen = false;
+    computePlan();
+    renderAll();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const out = $("outputSection");
+        if (!out || out.classList.contains("hidden")) return;
+        const header = document.querySelector("header");
+        const offset = (header ? header.getBoundingClientRect().height : 56) + 12;
+        const targetY = Math.max(0, out.getBoundingClientRect().top + window.scrollY - offset);
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      });
+    });
+  });
+
+  $("btnDemo").addEventListener("click", () => {
+    state.selectedCollab = ["卡特琳娜", "雷克顿", "巴德", "艾克", "斯维因"];
+    state.selectedEmblems = [];
+    state.excludedIds = [];
+    state.coreComboIdx = 0;
+    state.isDemo = true;
+    computePlan();
+    renderAll();
+    showToast("已载入演示合奏池");
+  });
+
+  $("btnClear").addEventListener("click", () => {
+    state.selectedCollab = [];
+    state.selectedEmblems = [];
+    state.excludedIds = [];
+    state.coreComboIdx = 0;
+    state.isDemo = false;
+    state.result = null;
+    renderAll();
+    showToast("已清空，请录入本局合奏弈子");
+  });
+
+  $("btnResetExcluded").addEventListener("click", () => {
+    state.excludedIds = [];
+    computePlan();
+    renderAll();
+    showToast("已恢复全部弈子");
+  });
+
+  $("btnTrans6").addEventListener("click", () => {
+    state.transLevel = 6;
+    renderOutputSection();
+  });
+  $("btnTrans7").addEventListener("click", () => {
+    state.transLevel = 7;
+    renderOutputSection();
+  });
+
+  $("btnRouteA").addEventListener("click", () => {
+    state.activeRoute = "A";
+    renderOutputSection();
+  });
+  $("btnRouteB").addEventListener("click", () => {
+    state.activeRoute = "B";
+    renderOutputSection();
+  });
+
+  $("btnCloseModal").addEventListener("click", () => {
+    $("champModal").classList.add("hidden");
+  });
+  $("champModal").addEventListener("click", e => {
+    if (e.target === $("champModal")) $("champModal").classList.add("hidden");
+  });
+});
+</script>
+</body>
+</html>
