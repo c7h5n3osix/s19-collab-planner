@@ -1845,16 +1845,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   $("btnGenerate").addEventListener("click", () => {
-    state.pickerOpen = false;
+    // 注意：这里不再收起弈子列表。列表在手机上非常长，点生成时收起它会瞬间抽掉
+    // 视口上方几千像素的高度，滚动位置直接错乱（先跳到阵容区下方、再反向滑回来），
+    // 就是之前“页面向下动、下方内容出现在顶部”的原因。列表保持展开，布局稳定，
+    // 平滑滚动才能从按钮处一路向上滑到阵容区；想收起列表点「收起列表」即可。
     computePlan();
     renderAll();
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         const out = $("outputSection");
         if (!out || out.classList.contains("hidden")) return;
-        // 直接让浏览器按最终布局滚动：outputSection 自带 scroll-mt-16（64px），
-        // 顶部正好落在吸顶栏下方。旧的手算 getBoundingClientRect().top + scrollY
-        // 在弈子列表收起、页面高度骤变时两值会对不上，导致滚过头。
+        // outputSection 自带 scroll-mt-16（64px），顶部正好落在吸顶栏下方。
         out.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
